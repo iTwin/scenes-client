@@ -1,5 +1,11 @@
 # @itwin/scenes-client
 
+## 0.22.2
+
+### Patch Changes
+
+- 2a1e2b9: Version-only release to configure npm trusted publishing.
+
 ## 0.22.1
 
 ### Patch Changes
