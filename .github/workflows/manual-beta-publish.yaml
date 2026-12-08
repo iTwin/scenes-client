@@ -115,5 +115,3 @@ jobs:
         run: |
           echo "Publishing @itwin/scenes-client@${{ needs.validate.outputs.version }} under the 'beta' tag"
           pnpm changeset publish --tag beta --no-git-tag
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPMJS_PUBLISH_ITWIN }}
