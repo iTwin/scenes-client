@@ -1,11 +1,18 @@
+import { defineConfig } from "eslint/config";
 import prettierConfig from "eslint-config-prettier";
-import headerPlugin from "eslint-plugin-header";
-import importPlugin from "eslint-plugin-import";
+import headerPlugin from "eslint-plugin-headers";
+import importPlugin from "eslint-plugin-import-x";
 import prettierPlugin from "eslint-plugin-prettier";
 import tseslint from "typescript-eslint";
-headerPlugin.rules.header.meta.schema = false; // this makes header plugin compatible with eslint 9
 
-export default tseslint.config(
+const copyrightHeader = [
+  `---------------------------------------------------------------------------------------------`,
+  ` * Copyright (c) Bentley Systems, Incorporated. All rights reserved.`,
+  ` * See LICENSE.md in the project root for license terms and full copyright notice.`,
+  ` *--------------------------------------------------------------------------------------------`,
+].join("\n");
+
+export default defineConfig(
   {
     files: ["src/**/*.ts", "tests/**/*.ts", "*.d.ts"],
     languageOptions: {
@@ -35,33 +42,36 @@ export default tseslint.config(
     rules: {
       "prettier/prettier": "error",
       "consistent-return": "warn",
-      "curly": ["error", "all"],
-      "eqeqeq": "warn",
+      curly: ["error", "all"],
+      eqeqeq: "warn",
       "no-alert": "warn",
       "no-console": "warn",
       "no-empty": ["warn", { allowEmptyCatch: true }],
       "no-eval": "error",
-      "quotes": ["error", "double"],
-      "import/order": ["error", { alphabetize: { order: "asc" } }],
-      "header/header": [
+      quotes: ["error", "double"],
+      "import-x/order": ["error", { alphabetize: { order: "asc" } }],
+      "header/header-format": [
         "error",
-        "block",
-        [
-          "---------------------------------------------------------------------------------------------",
-          " * Copyright (c) Bentley Systems, Incorporated. All rights reserved.",
-          " * See LICENSE.md in the project root for license terms and full copyright notice.",
-          " *--------------------------------------------------------------------------------------------",
-        ],
+        {
+          source: "string",
+          style: "jsdoc",
+          content: copyrightHeader,
+          // copyrightHeader contains the full comment body, so disable jsdoc's default wrapping
+          blockPrefix: "",
+          linePrefix: "",
+          blockSuffix: "",
+        },
       ],
       "@typescript-eslint/no-non-null-assertion": "warn",
       "@typescript-eslint/return-await": "warn",
       "@typescript-eslint/switch-exhaustiveness-check": "warn",
-      "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_", caughtErrors: "none" }],
+      "@typescript-eslint/no-unused-vars": [
+        "warn",
+        { argsIgnorePattern: "^_", caughtErrors: "none" },
+      ],
     },
   },
   {
-    ignores: [
-      'lib/**/*',
-    ]
+    ignores: ["lib/**/*"],
   },
 );
