@@ -19,10 +19,32 @@ import {
   GetSceneMetadataParams,
   isSceneMetadataResponse,
   SceneMetadataResponse,
+  GET_SCENES_DEFAULTS,
 } from "../models/index.js";
 import { iteratePagedEndpoint } from "../utilities.js";
 import { callApi, ClientArgs } from "./apiFetch.js";
 import { getAllObjects } from "./sceneObjectApi.js";
+
+/**
+ * Builds the URL for fetching scene lists.
+ */
+function buildScenesUrl(
+  baseUrl: string,
+  iTwinId: string,
+  top = GET_SCENES_DEFAULTS.top,
+  skip = GET_SCENES_DEFAULTS.skip,
+  relationship?: string,
+  relatedSceneId?: string,
+): string {
+  let url = `${baseUrl}?iTwinId=${iTwinId}&$top=${top}&$skip=${skip}`;
+  if (relationship) {
+    url += `&relationship=${encodeURIComponent(relationship)}`;
+  }
+  if (relatedSceneId) {
+    url += `&relatedSceneId=${encodeURIComponent(relatedSceneId)}`;
+  }
+  return url;
+}
 
 /**
  * Fetches a single scene by its ID (minimal representation with object links).
@@ -98,10 +120,10 @@ export async function getScene(
  * @throws {ScenesApiError} If the API call fails or the response format is invalid.
  */
 export async function getScenes(
-  { iTwinId, top, skip }: GetScenesParams,
+  { iTwinId, top, skip, relationship, relatedSceneId }: GetScenesParams,
   clientArgs: ClientArgs,
 ): Promise<SceneListResponse> {
-  const url = `${clientArgs.baseUrl}?iTwinId=${iTwinId}&$top=${top}&$skip=${skip}`;
+  const url = buildScenesUrl(clientArgs.baseUrl, iTwinId, top, skip, relationship, relatedSceneId);
 
   const response = await callApi<SceneListResponse>({
     ...clientArgs,
@@ -128,8 +150,15 @@ export function getAllScenes(
   clientArgs: ClientArgs,
   opts: Required<GetScenesOptions>,
 ): AsyncIterableIterator<SceneListResponse> {
-  const { top, delayMs, skip } = opts;
-  const initialUrl = `${clientArgs.baseUrl}?iTwinId=${iTwinId}&$top=${top}&$skip=${skip}`;
+  const { top, delayMs, skip, relationship, relatedSceneId } = opts;
+  const initialUrl = buildScenesUrl(
+    clientArgs.baseUrl,
+    iTwinId,
+    top,
+    skip,
+    relationship,
+    relatedSceneId,
+  );
 
   return iteratePagedEndpoint<SceneListResponse>(initialUrl, delayMs, async (url) => {
     return callApi<SceneListResponse>({

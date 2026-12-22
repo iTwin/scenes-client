@@ -158,6 +158,8 @@ export class SceneClient {
    * @param params.iTwinId – The iTwin's unique identifier.
    * @param params.top – Number of items per page.
    * @param params.skip – Number of items to skip.
+   * @param params.relationship – (optional) Only return scenes holding a relationship of this type.
+   * @param params.relatedSceneId – (optional) Only return scenes holding a relationship linking to this scene id.
    * @returns SceneListResponse containing the list of scenes details.
    * @throws {ScenesApiError} If the API call fails or the response format is invalid.
    */
@@ -167,6 +169,8 @@ export class SceneClient {
         iTwinId: params.iTwinId,
         top: params.top ?? GET_SCENES_DEFAULTS.top,
         skip: params.skip ?? GET_SCENES_DEFAULTS.skip,
+        relationship: params.relationship ?? GET_SCENES_DEFAULTS.relationship,
+        relatedSceneId: params.relatedSceneId ?? GET_SCENES_DEFAULTS.relatedSceneId,
       },
       this.clientArgs,
     );
@@ -178,6 +182,8 @@ export class SceneClient {
    * @param params.top – Number of items per page.
    * @param params.skip – Number of items to skip.
    * @param params.delayMs – Milliseconds to wait between requests.
+   * @param params.relationship – (optional) Only return scenes holding a relationship of this type.
+   * @param params.relatedSceneId – (optional) Only return scenes holding a relationship linking to this scene id.
    * @returns An async iterator of SceneListResponse.
    * @throws {ScenesApiError} If the API call fails or the response format is invalid.
    */
@@ -188,6 +194,8 @@ export class SceneClient {
       top: params.top ?? GET_SCENES_DEFAULTS.top,
       skip: params.skip ?? GET_SCENES_DEFAULTS.skip,
       delayMs: params.delayMs ?? GET_SCENES_DEFAULTS.delayMs,
+      relationship: params.relationship ?? GET_SCENES_DEFAULTS.relationship,
+      relatedSceneId: params.relatedSceneId ?? GET_SCENES_DEFAULTS.relatedSceneId,
     };
 
     return getAllScenes({ iTwinId: params.iTwinId }, this.clientArgs, opts);
