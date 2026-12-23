@@ -644,7 +644,7 @@ describe("Scene relationship operations", () => {
     expect(target.scene.relationships).toBeUndefined();
 
     const relationships = {
-      draftOf: { id: targetId, lastModifiedAtCreation: target.scene.lastModified },
+      draftOf: { id: targetId, asOf: target.scene.lastModified },
     };
     const draft = await client.postScene({
       iTwinId: ITWIN_ID,

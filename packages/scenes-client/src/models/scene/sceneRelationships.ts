@@ -26,13 +26,13 @@ export interface DraftRelationship {
    * On create, must be supplied exactly as returned by the API for the target (`scene.lastModified`);
    * if the target has been modified since, the request is rejected to prevent the draft from starting with a stale version.
    */
-  lastModifiedAtCreation: string;
+  asOf: string;
 }
 
 /** Optional `relationships` on scene create. */
 export interface SceneRelationshipsCreate {
   /**
-   * Marks this scene as a private working draft of another scene in the same iTwin, started from a known version (`lastModifiedAtCreation`).
+   * Marks this scene as a private working draft of another scene in the same iTwin, started from a known version (`asOf`, the target's `lastModified`).
    * Only allowed on private scenes. Cannot be changed after creation.
    */
   draftOf?: DraftRelationship;
@@ -49,10 +49,9 @@ export interface SceneRelationships extends SceneRelationshipsCreate {
 }
 
 export function isDraftRelationship(v: unknown): v is DraftRelationship {
-  return isObject(v) && typeof v.id === "string" && typeof v.lastModifiedAtCreation === "string";
+  return isObject(v) && typeof v.id === "string" && typeof v.asOf === "string";
 }
 
-/** Unknown relationship types are allowed so newer service responses still pass validation. */
 export function isSceneRelationships(v: unknown): v is SceneRelationships {
   return isObject(v) && (v.draftOf === undefined || isDraftRelationship(v.draftOf));
 }
