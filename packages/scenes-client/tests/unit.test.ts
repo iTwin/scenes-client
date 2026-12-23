@@ -19,6 +19,7 @@ import {
   SceneObjectOperation,
   SceneObjectPagedResponse,
   SceneObjectResponse,
+  SceneRelationshipType,
   SceneResponse,
   SceneShareListResponse,
   SceneShareResponse,
@@ -155,6 +156,35 @@ describe("Scenes Operations", () => {
     await it.next();
     verifyFetch(fetchMock, {
       url: `${BASE_DOMAIN}?iTwinId=itw-1&$top=50&$skip=25`,
+      headers: { Accept: "application/vnd.bentley.itwin-platform.v1+json" },
+    });
+  });
+
+  it("getScenes() filters by relationship and relatedSceneId", async () => {
+    fetchMock.mockImplementation(() => createSuccessfulResponse(exampleSceneListResponse));
+    const client = new SceneClient(getAccessToken);
+    await client.getScenes({
+      iTwinId: "itw-1",
+      relationship: SceneRelationshipType.DRAFT_OF,
+      relatedSceneId: "scene 1",
+    });
+    verifyFetch(fetchMock, {
+      url: `${BASE_DOMAIN}?iTwinId=itw-1&$top=${GET_SCENES_DEFAULTS.top}&$skip=${GET_SCENES_DEFAULTS.skip}&relationship=draftOf&relatedSceneId=scene%201`,
+      headers: { Accept: "application/vnd.bentley.itwin-platform.v1+json" },
+    });
+  });
+
+  it("getAllScenes() filters by relationship and relatedSceneId", async () => {
+    fetchMock.mockImplementation(() => createSuccessfulResponse(exampleSceneListResponse));
+    const client = new SceneClient(getAccessToken);
+    const it = await client.getAllScenes({
+      iTwinId: "itw-1",
+      relationship: SceneRelationshipType.DRAFT_OF,
+      relatedSceneId: "scene-1",
+    });
+    await it.next();
+    verifyFetch(fetchMock, {
+      url: `${BASE_DOMAIN}?iTwinId=itw-1&$top=${GET_SCENES_DEFAULTS.top}&$skip=${GET_SCENES_DEFAULTS.skip}&relationship=draftOf&relatedSceneId=scene-1`,
       headers: { Accept: "application/vnd.bentley.itwin-platform.v1+json" },
     });
   });

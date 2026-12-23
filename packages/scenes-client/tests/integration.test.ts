@@ -10,6 +10,7 @@ import {
   SceneCreate,
   SceneObjectCreate,
   SceneObjectOperation,
+  SceneRelationshipType,
   ScenesApiError,
   SceneVisibility,
   ImageSize,
@@ -622,6 +623,45 @@ describe("Scene Share operations", () => {
       status: 404,
       code: "SceneShareNotFound",
     } as ScenesApiError);
+  });
+});
+
+describe("Scene relationship operations", () => {
+  let targetId: string;
+  let draftId: string;
+
+  afterAll(async () => {
+    await client.deleteScene({ iTwinId: ITWIN_ID, sceneId: draftId });
+    await client.deleteScene({ iTwinId: ITWIN_ID, sceneId: targetId });
+  });
+
+  it("create a draft of a scene and filter by relationship", async () => {
+    const target = await client.postScene({
+      iTwinId: ITWIN_ID,
+      scene: { displayName: "DraftTargetScene", visibility: SceneVisibility.ITWIN },
+    });
+    targetId = target.scene.id;
+    expect(target.scene.relationships).toBeUndefined();
+
+    const relationships = {
+      draftOf: { id: targetId, asOf: target.scene.lastModified },
+    };
+    const draft = await client.postScene({
+      iTwinId: ITWIN_ID,
+      scene: { displayName: "DraftScene", visibility: SceneVisibility.PRIVATE, relationships },
+    });
+    draftId = draft.scene.id;
+    expect(draft.scene.relationships).toEqual(relationships);
+
+    const fetched = await client.getSceneMetadata({ iTwinId: ITWIN_ID, sceneId: draftId });
+    expect(fetched.scene.relationships).toEqual(relationships);
+
+    const list = await client.getScenes({
+      iTwinId: ITWIN_ID,
+      relationship: SceneRelationshipType.DRAFT_OF,
+      relatedSceneId: targetId,
+    });
+    expect(list.scenes.map((s) => s.id)).toEqual([draftId]);
   });
 });
 

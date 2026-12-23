@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 import { isObject } from "../../utilities.js";
 import { isSceneObjectCreate, SceneObjectCreate } from "../object/sceneObjectCreate.js";
+import { SceneRelationshipsCreate } from "./sceneRelationships.js";
 import { SceneVisibility } from "./sceneVisibility.js";
 
 export interface SceneDataCreate {
@@ -22,6 +23,8 @@ export interface SceneCreate {
   visibility?: SceneVisibility;
   /** Optional list of tag Ids to apply to this scene. Tags must exist in the same iTwin as the scene itself. */
   tagIds?: string[];
+  /** Optional relationships linking this scene to other scenes. */
+  relationships?: SceneRelationshipsCreate;
   /** Scene informational objects */
   sceneData?: SceneDataCreate;
 }

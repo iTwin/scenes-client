@@ -5,6 +5,7 @@
 import { isObject } from "../../utilities.js";
 import { isLink, Link } from "../apiResponse.js";
 import { isTagMinimal, TagMinimal } from "../tag/tagMinimal.js";
+import { isSceneRelationships, SceneRelationships } from "./sceneRelationships.js";
 import { SceneVisibility } from "./sceneVisibility.js";
 
 export interface SceneMinimal {
@@ -32,6 +33,8 @@ export interface SceneMinimal {
   tags: TagMinimal[];
   /** Link to the scene's thumbnail image, if one has been uploaded. */
   image?: Link;
+  /** Relationships linking this scene to other scenes. */
+  relationships?: SceneRelationships;
 }
 
 export function isSceneMinimal(v: unknown): v is SceneMinimal {
@@ -49,6 +52,7 @@ export function isSceneMinimal(v: unknown): v is SceneMinimal {
     Array.isArray(v.tags) &&
     v.tags.every((tag) => isTagMinimal(tag)) &&
     (v.description === undefined || typeof v.description === "string") &&
-    (v.image === undefined || isLink(v.image))
+    (v.image === undefined || isLink(v.image)) &&
+    (v.relationships === undefined || isSceneRelationships(v.relationships))
   );
 }
